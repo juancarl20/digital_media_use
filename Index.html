@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screen Time by Generation</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for the interactive graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+        <div class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white">Average Daily Screen Time by Generation</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1">A sociological snapshot of digital engagement across age cohorts.</p>
+        </div>
+        
+        <!-- Canvas container for responsiveness -->
+        <div class="relative h-64 sm:h-96">
+            <canvas id="screenTimeChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('screenTimeChart').getContext('2d');
+
+            // Data converted to total minutes for easier processing by the chart library.
+            // Gen Z: 9h 5m = 545 min
+            // Millennials: 7h 57m = 477 min
+            // Gen X: 6h 42m = 402 min
+            // Baby Boomers: 5h 30m = 330 min
+            const screenTimeData = {
+                labels: ['Gen Z (12-27)', 'Millennials (28-43)', 'Gen X (44-59)', 'Baby Boomers (60-78)'],
+                minutes: [545, 477, 402, 330]
+            };
+
+            // Custom tooltip function to convert minutes back to "X hours, Y minutes"
+            const formatTooltip = (tooltipItem) => {
+                const totalMinutes = tooltipItem.raw;
+                const hours = Math.floor(totalMinutes / 60);
+                const minutes = totalMinutes % 60;
+                return `${hours}h ${minutes}m`;
+            };
+
+            // Creating the bar chart
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: screenTimeData.labels,
+                    datasets: [{
+                        label: 'Average Daily Screen Time',
+                        data: screenTimeData.minutes,
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.6)',
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(255, 99, 132, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // Hiding legend as it's redundant here
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: formatTooltip
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Average Daily Screen Time in Minutes',
+                            color: document.body.classList.contains('dark') ? '#cbd5e1' : '#475569',
+                            font: {
+                                size: 14,
+                                weight: 'normal'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Total Minutes',
+                                color: document.body.classList.contains('dark') ? '#cbd5e1' : '#475569'
+                            },
+                            grid: {
+                                color: document.body.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                color: document.body.classList.contains('dark') ? '#cbd5e1' : '#475569'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Generation (Age Range)',
+                                color: document.body.classList.contains('dark') ? '#cbd5e1' : '#475569'
+                            },
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: document.body.classList.contains('dark') ? '#cbd5e1' : '#475569'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
